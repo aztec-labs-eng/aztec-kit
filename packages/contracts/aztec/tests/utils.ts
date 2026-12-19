@@ -15,10 +15,7 @@ import { Fr } from "@aztec-labs/aztec.js/fields";
 import { getContractInstanceFromInstantiationParams } from "@aztec-labs/stdlib/contract";
 import { FeeJuiceContract } from "@aztec-labs/aztec.js/protocol";
 import { publishContractClass, publishInstance } from "@aztec-labs/aztec.js/deployment";
-import {
-  AuthRegistryArtifact,
-  getStandardAuthRegistry,
-} from "@aztec-labs/standard-contracts/auth-registry";
+import { getStandardContracts } from "@aztec-labs/standard-contracts";
 import { SubscriptionFPC } from "../lib/subscription-fpc.js";
 import { SubscriptionFPCContractArtifact } from "../noir/artifacts/SubscriptionFPC.js";
 import { setupLocalNetwork, TEST_FEE_PADDING } from "@aztec-kit/common/testing";
@@ -90,7 +87,9 @@ async function ensureAuthRegistryPublished(
   wallet: EmbeddedWallet,
   from: AztecAddress,
 ): Promise<void> {
-  const { instance, contractClass } = await getStandardAuthRegistry();
+  const [{ instance, contractClass, artifact: AuthRegistryArtifact }] = await getStandardContracts([
+    "AuthRegistry",
+  ]);
   if (
     !(await wallet.getContractClassMetadata(contractClass.id)).isContractClassPubliclyRegistered
   ) {
