@@ -67,7 +67,7 @@ contract SubscriptionFPC {
         poseidon2_hash_with_separator([config_id, seat as Field], SEAT_NULLIFIER_SEPARATOR)
     }
 
-    #[derive(Packable, Eq)]
+    #[derive(Packable, Eq, Serialize, Deserialize)]
     #[note]
     pub struct SubscriptionNote {
         uses: u32,
@@ -324,11 +324,10 @@ contract SubscriptionFPC {
     #[external("utility")]
     unconstrained fn get_subscription_info(user: AztecAddress, config_id: Field) -> (bool, u32) {
         let options = NoteViewerOptions::new()
-            .select(SubscriptionNote::properties().config_id, Comparator.EQ, config_id)
-            .set_limit(1);
+            .select(SubscriptionNote::properties().config_id, Comparator.EQ, config_id);
         let notes = self.storage.subscriptions.at(user).view_notes(options);
         if notes.len() > 0 {
-            (true, notes.get_unchecked(0).uses)
+            (true, notes.get(0).uses)
         } else {
             (false, 0)
         }
