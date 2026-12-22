@@ -706,7 +706,7 @@ export async function executeTransferOffchain(
     await token.methods
       .offchain_receive(
         senderMessages.map((msg: OffchainMessage) => ({
-          ciphertext: msg.payload,
+          payload: msg.payload,
           recipient: fromAddress,
           tx_hash: receipt.txHash.hash,
           anchor_block_timestamp: msg.anchorBlockTimestamp,
