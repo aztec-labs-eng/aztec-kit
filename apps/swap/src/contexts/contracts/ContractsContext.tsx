@@ -39,7 +39,7 @@ interface ContractsContextType {
   claimOffchainTransfer: (
     tokenKey: "goCoin" | "goCoinPremium",
     message: {
-      ciphertext: Fr[];
+      payload: Fr[];
       recipient: AztecAddress;
       tx_hash: Fr;
       anchor_block_timestamp: bigint;
@@ -307,7 +307,7 @@ export function ContractsProvider({ children }: ContractsProviderProps) {
     async (
       tokenKey: "goCoin" | "goCoinPremium",
       message: {
-        ciphertext: Fr[];
+        payload: Fr[];
         recipient: AztecAddress;
         tx_hash: Fr;
         anchor_block_timestamp: bigint;
