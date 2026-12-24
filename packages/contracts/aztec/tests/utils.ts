@@ -15,10 +15,7 @@ import { Fr } from "@aztec-labs/aztec.js/fields";
 import { getContractInstanceFromInstantiationParams } from "@aztec-labs/stdlib/contract";
 import { FeeJuiceContract } from "@aztec-labs/aztec.js/protocol";
 import { publishContractClass, publishInstance } from "@aztec-labs/aztec.js/deployment";
-import {
-  AuthRegistryArtifact,
-  getStandardAuthRegistry,
-} from "@aztec-labs/standard-contracts/auth-registry";
+import { getStandardContracts } from "@aztec-labs/standard-contracts";
 import { SubscriptionFPC } from "../lib/subscription-fpc.js";
 import { SubscriptionFPCContractArtifact } from "../noir/artifacts/SubscriptionFPC.js";
 import { setupLocalNetwork, TEST_FEE_PADDING } from "@aztec-kit/common/testing";
@@ -83,23 +80,26 @@ export interface FPCTestContext extends TestContext {
 }
 
 /**
- * Publishes the standard AuthRegistry (contract class + canonical instance) and
- * registers its artifact with PXE.
+ * Publishes every version of the standard AuthRegistry (contract class +
+ * canonical instance) and registers each artifact with PXE.
  */
 async function ensureAuthRegistryPublished(
   wallet: EmbeddedWallet,
   from: AztecAddress,
 ): Promise<void> {
-  const { instance, contractClass } = await getStandardAuthRegistry();
-  if (
-    !(await wallet.getContractClassMetadata(contractClass.id)).isContractClassPubliclyRegistered
-  ) {
-    await (await publishContractClass(wallet, AuthRegistryArtifact)).send({ from });
+  for (const { instance, contractClass, artifact } of await getStandardContracts([
+    "AuthRegistry",
+  ])) {
+    if (
+      !(await wallet.getContractClassMetadata(contractClass.id)).isContractClassPubliclyRegistered
+    ) {
+      await (await publishContractClass(wallet, artifact)).send({ from });
+    }
+    if (!(await wallet.getContractMetadata(instance.address)).isContractPublished) {
+      await publishInstance(wallet, instance).send({ from });
+    }
+    await wallet.registerContract(instance, artifact);
   }
-  if (!(await wallet.getContractMetadata(instance.address)).isContractPublished) {
-    await publishInstance(wallet, instance).send({ from });
-  }
-  await wallet.registerContract(instance, AuthRegistryArtifact);
 }
 
 /**
