@@ -71,7 +71,7 @@ export function ClaimPage({ onClaimComplete }: ClaimPageProps) {
       const tokenKey = data.token === "gc" ? ("goCoin" as const) : ("goCoinPremium" as const);
 
       await claimOffchainTransfer(tokenKey, {
-        ciphertext: data.payload.map((s: string) => Fr.fromString(s)),
+        payload: data.payload.map((s: string) => Fr.fromString(s)),
         recipient: AztecAddress.fromStringUnsafe(data.recipient),
         tx_hash: Fr.fromString(data.txHash),
         anchor_block_timestamp: BigInt(data.anchorBlockTimestamp),
